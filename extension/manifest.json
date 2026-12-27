@@ -1,0 +1,37 @@
+{
+  "manifest_version": 3,
+  "name": "Twitch Filter",
+  "version": "1.3.0",
+  "description": "Hide Twitch categories and streamers for a day, a week or until you choose. Keep favorite streamers visible.",
+  "icons": {
+    "16": "icons/16.png",
+    "32": "icons/32.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  },
+  "action": {
+    "default_title": "Twitch Filter",
+    "default_icon": {
+      "16": "icons/16.png",
+      "32": "icons/32.png",
+      "48": "icons/48.png"
+    },
+    "default_popup": "popup.html"
+  },
+  "permissions": ["storage"],
+  "host_permissions": ["https://www.twitch.tv/*"],
+  "content_scripts": [
+    {
+      "matches": ["https://www.twitch.tv/*", "https://twitch.tv/*"],
+      "css": ["content.css"],
+      "js": ["shared.js", "content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "stream-sieve@local.invalid",
+      "data_collection_permissions": { "required": ["websiteContent"] }
+    }
+  }
+}

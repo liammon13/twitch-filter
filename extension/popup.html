@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Twitch Filter</title>
+  <link rel="icon" href="icons/32.png">
+  <link rel="stylesheet" href="popup.css">
+  <script defer src="shared.js"></script>
+  <script defer src="categories.js"></script>
+  <script defer src="images.js"></script>
+  <script defer src="popup.js"></script>
+</head>
+<body>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="gamepad" viewBox="0 0 24 24">
+      <path d="M8 5h8c3 0 4 2.4 4.7 5.5l1 5c.6 3.6-2 4.8-4.1 2.6L15.5 16h-7l-2.1 2.1c-2.1 2.2-4.7 1-4.1-2.6l1-5C4 7.4 5 5 8 5Z"/>
+      <path d="M6.5 10.5h4m-2-2v4m7-1h.1m2-2h.1"/>
+    </symbol>
+    <symbol id="user" viewBox="0 0 24 24">
+      <circle cx="12" cy="8" r="4"/>
+      <path d="M4.5 20c0-3.5 3.4-5.5 7.5-5.5s7.5 2 7.5 5.5"/>
+    </symbol>
+    <symbol id="eye" viewBox="0 0 24 24">
+      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/>
+      <circle cx="12" cy="12" r="3"/>
+    </symbol>
+    <symbol id="crossed" viewBox="0 0 24 24">
+      <path d="M3 3l18 18M6 6.9A18 18 0 0 0 2 12s3.5 7 10 7a10 10 0 0 0 5-1.3M10 5.2A11 11 0 0 1 12 5c6.5 0 10 7 10 7a19 19 0 0 1-2.3 3.3M9.8 9.8a3.1 3.1 0 0 0 4.4 4.4"/>
+    </symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+    <symbol id="star" viewBox="0 0 24 24">
+      <path d="m12 2.8 2.9 6 6.6.9-4.8 4.7 1.2 6.6-5.9-3.1L6.1 21l1.2-6.6-4.8-4.7 6.6-.9Z"/>
+    </symbol>
+    <symbol id="clock" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9"/><path d="M12 6.8V12l3.5 2"/>
+    </symbol>
+    <symbol id="chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="return" viewBox="0 0 24 24"><path d="m8 4-5 5 5 5M3 9h11a6 6 0 0 1 0 12h-2"/></symbol>
+  </svg>
+
+  <header>
+    <img src="icons/32.png" srcset="icons/48.png 1.5x, icons/64.png 2x" width="32" height="32" alt="">
+    <h1>Twitch Filter</h1>
+    <label class="power">
+      <span id="status">Active</span>
+      <input id="enabled" type="checkbox" role="switch" aria-label="Enable Twitch filters" checked>
+    </label>
+  </header>
+  <div role="tablist" aria-label="Filter type">
+    <button role="tab" id="categories" aria-selected="true" aria-controls="panel">
+      <svg aria-hidden="true"><use href="#gamepad"/></svg>Categories<span class="count">0</span>
+    </button>
+    <button role="tab" id="streamers" aria-selected="false" aria-controls="panel" tabindex="-1">
+      <svg aria-hidden="true"><use href="#user"/></svg>Streamers<span class="count">0</span>
+    </button>
+  </div>
+  <main id="panel" role="tabpanel" aria-labelledby="categories">
+    <form autocomplete="off">
+      <input id="entry" type="text" spellcheck="false" maxlength="120" placeholder="Search games or categories" aria-label="Search games or categories" aria-describedby="error">
+      <button class="primary" type="submit"><svg aria-hidden="true"><use href="#plus"/></svg>Hide</button>
+    </form>
+    <div class="actions">
+      <label class="duration">
+        <svg aria-hidden="true"><use href="#clock"/></svg>
+        <span id="duration-label">Hide duration</span>
+        <span class="select-wrap">
+          <select id="duration" aria-labelledby="duration-label" title="Duration for the next hide">
+            <option value="0">Until I show it</option>
+            <option value="24">24 hours</option>
+            <option value="168">7 days</option>
+          </select>
+          <svg aria-hidden="true"><use href="#chevron"/></svg>
+        </span>
+      </label>
+      <button id="add-favorite" hidden title="Always show this streamer, even in a hidden category">
+        <svg aria-hidden="true"><use href="#star"/></svg>Favorite
+      </button>
+    </div>
+    <p id="error" role="alert"></p>
+    <div id="results">
+      <section id="matches" hidden>
+        <div class="match-heading">
+          <h2 id="matches-label">Suggested categories</h2>
+          <span aria-hidden="true">↑↓ Choose · Enter to hide</span>
+        </div>
+        <ul id="choices" role="listbox" aria-labelledby="matches-label"></ul>
+        <p id="keys" class="sr-only">Use the up and down arrow keys to choose a category. Enter hides it. Escape clears the selection so you can use your exact text.</p>
+      </section>
+      <div id="empty" hidden>
+        <svg class="illustration" aria-hidden="true" viewBox="0 0 116 66">
+          <path class="back" d="M23 27l-7 2a4 4 0 0 0-3 5l7 22a4 4 0 0 0 5 3l10-3m58-29 7 2a4 4 0 0 1 3 5l-7 22a4 4 0 0 1-5 3l-10-3"/>
+          <rect x="29" y="13" width="58" height="39" rx="7"/>
+          <use href="#crossed" x="46" y="20" width="24" height="24"/>
+          <path class="shine" d="M13 8v9m-4.5-4.5h9M97 5v6m-3-3h6"/>
+        </svg>
+        <h2></h2>
+        <p></p>
+      </div>
+      <section id="favorites" hidden>
+        <h2>Favorites <span>Always shown</span></h2>
+        <ul></ul>
+      </section>
+      <section id="saved" hidden>
+        <h2>Hidden</h2>
+        <ul></ul>
+      </section>
+      <section id="suggested" hidden>
+        <h2>On this page</h2>
+        <ul></ul>
+      </section>
+    </div>
+    <div id="feedback" hidden>
+      <span></span>
+      <button id="undo"><svg aria-hidden="true"><use href="#return"/></svg>Undo</button>
+    </div>
+    <p class="sr-only" role="status" id="notice"></p>
+  </main>
+  <footer>
+    <span id="scope-label">Filter in</span>
+    <div class="scope" role="radiogroup" aria-labelledby="scope-label">
+      <label><input type="radio" name="scope" value="sidebar"><span>Sidebar</span></label>
+      <label><input type="radio" name="scope" value="browse"><span>Browse</span></label>
+      <label><input type="radio" name="scope" value="both" checked><span>Both</span></label>
+    </div>
+  </footer>
+  <template id="row">
+    <li>
+      <div class="details">
+        <span class="name" dir="auto"></span>
+        <time hidden></time>
+      </div>
+      <button class="star" hidden><svg aria-hidden="true"><use href="#star"/></svg></button>
+      <button class="toggle"><svg aria-hidden="true"><use/></svg><span></span></button>
+    </li>
+  </template>
+  <template id="choice">
+    <li role="option">
+      <span class="name" dir="auto"></span>
+      <span class="hide-action" aria-hidden="true"><svg><use href="#crossed"/></svg>Hide</span>
+    </li>
+  </template>
+</body>
+</html>

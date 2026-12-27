@@ -1,0 +1,7 @@
+node_modules/
+.scratch/
+.local/
+.env
+.env.*
+test-results/
+*.zip
