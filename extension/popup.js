@@ -158,7 +158,8 @@
 
   function render() {
     $("#enabled").checked = state.enabled;
-    $("#status").textContent = state.enabled ? "Active" : "Paused";
+    const area = { sidebar: "Sidebar only", browse: "Browse only", both: "Active" };
+    $("#status").textContent = state.enabled ? area[state.scope] : "Paused";
     scope.forEach(input => { input.checked = input.value === state.scope; });
     for (const tab of tabs) {
       tab.setAttribute("aria-selected", String(tab.id === group));

@@ -1,12 +1,12 @@
-# Twitch Filter 1.3.0
+# Twitch Filter 1.3.1
 
-**[Download the extension ZIP](https://github.com/liammon13/twitch-filter/releases/download/v1.3.0/Twitch-Filter.zip)** · [Installation](../README.md#install-in-brave) · [Privacy](PRIVACY.md)
+**[Download the extension ZIP](https://github.com/liammon13/twitch-filter/releases/latest/download/Twitch-Filter.zip)** · [Installation](../README.md#install-in-brave) · [Privacy](PRIVACY.md)
 
 ## What's new
 
-Search for a category and its game cover appears next to the name. The Streamers tab shows public profile pictures next to suggestions, hidden channels and favorites. Images load only for rows in view. Initials keep the list usable when an image is unavailable.
+Recommended categories in the sidebar now match the game title even when Twitch shows a genre underneath. Game names no longer appear as suggested streamers. The filter can also recognize a collapsed category by its Twitch link.
 
-Hide a game or channel in the sidebar, in Browse, or in both. Choose a day, a week or an indefinite hide. Star favorite channels to make exceptions and use **Undo** to reverse the last change while the popup is open.
+The popup now says **Sidebar only** or **Browse only** when filtering is limited to one area. Select **Both** to hide listings in the sidebar, Browse and homepage recommendations. This update keeps your saved area and filters.
 
 ![Category search](../docs/autocomplete.png) ![Hidden category](../docs/popup.png) ![Favorites](../docs/favorites.png)
 
@@ -23,8 +23,8 @@ Extract the ZIP and use **Load unpacked** in Brave, Chrome or Edge. Firefox can 
 
 | Environment | Checks |
 | --- | --- |
-| Brave on Windows | The installed extension passed the local tests. Live checks verified real game covers for a League search, a saved streamer's public profile picture and reopening the popup. |
-| Chrome and Edge on Windows | The unpacked extension passed local tests for autocomplete, scope, pause, changing cards, favorite exceptions, expiry, Undo, image selection and fallbacks. |
+| Brave on Windows | The installed extension passed local tests including a complete browser restart. A live check verified that a hidden category disappeared from both sidebar and homepage recommendations while other categories stayed visible. |
+| Chrome and Edge on Windows | The unpacked extension passed local tests for browser restarts, sidebar category titles, autocomplete, scope, pause, changing cards, favorite exceptions, expiry, Undo, image selection and fallbacks. |
 | Firefox on Windows | A temporary add-on passed local tests for keyboard autocomplete, persistence, sidebar and directory filtering, favorites and Undo with both timer durations. |
 | WebKit on Windows | Popup, thumbnail and filtering tests passed with simulated extension APIs. Safari installation and permissions remain unverified. |
 

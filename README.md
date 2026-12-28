@@ -29,8 +29,8 @@ Open [Twitch Browse](https://www.twitch.tv/directory) and click the purple chat 
 - To hide something temporarily, set **Hide duration** to **24 hours** or **7 days** before you click **Hide** or pick a suggestion. The menu resets to **Until I show it** after an edit or tab change. The remaining time appears under the name. Hover over the time for the exact deadline.
 - Under **Streamers**, click the star beside a name or enter a username and click **Favorite**. A favorite stays visible in hidden games. Starring a hidden streamer replaces their individual hide. **Unstar** returns them to normal category filtering. Favorites here are separate from Twitch follows.
 - **Undo** reverses the last hide, show, favorite or unstar while the popup is open. It preserves any original deadline. You can still use **Show** or **Unstar** after closing the popup.
-- **Sidebar**, **Browse** and **Both** apply to all saved filters. Browse includes category tiles, channel listings and standard home recommendations. Both is the default.
-- **Show** removes a filter. Switch **Active** off to pause everything without losing your lists. If a listing still matches another filter it stays hidden.
+- **Both** filters the sidebar, Browse and homepage recommendations. It's the default. Choose **Sidebar** or **Browse** to limit all filters to one area. The popup shows **Sidebar only** or **Browse only** when you do this. Your selection persists across browser restarts.
+- **Show** removes a filter. The switch at the top pauses filtering without losing your lists. If a listing still matches another filter it stays hidden.
 
 A category filter follows the game. A streamer filter applies across games. Timers keep running while the popup is closed, including when you pause filtering. Expired filters stop applying on open Twitch tabs and are rechecked when sleeping tabs wake up.
 

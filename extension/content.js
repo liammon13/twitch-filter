@@ -1,7 +1,7 @@
 (() => {
   const { api, defaults, clean, key, matcher, onChange, activeState, nextExpiry, imageUrl } = StreamSieve;
   const hidden = "data-stream-sieve-hidden";
-  const side = '.side-nav-card, .side-nav-card__link, [data-a-target="side-nav-card"]';
+  const side = '.side-nav-card, .side-nav-card__link, [data-a-target="side-nav-card"], [data-test-selector="recommended-category"]';
   const game = '.game-card, [data-a-target="game-card"]';
   const preview = 'article, .preview-card, [data-a-target="preview-card"]';
   const result = '.search-result-card, [data-a-target="search-result-channel"]';
@@ -32,10 +32,28 @@
     return anchor.pathname.match(/^\/([a-z0-9_]{1,25})\/?$/i)?.[1] || "";
   }
 
+  function sidebarGame(link, title) {
+    if (link?.origin !== location.origin) return "";
+    const path = link.pathname.match(/^\/directory\/(?:category|game)\/([^/]+)/i);
+    if (!path) return "";
+    if (title && !title.endsWith("...")) return title;
+    // Collapsed rows may contain only a cover. Prefer the saved spelling
+    // when the category URL uses hyphens in place of spaces or punctuation.
+    let name;
+    try { name = clean(decodeURIComponent(path[1])); } catch { return ""; }
+    const slug = text => key(text).replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "");
+    const id = slug(name);
+    return (id && state.categories.find(item => slug(item) === id)) || clean(name.replaceAll("-", " "));
+  }
+
   function readCard(root) {
     if (root.matches(side)) {
       const link = root.matches("a") ? root : root.querySelector("a[href]");
       const title = label(root.querySelector('[data-a-target="side-nav-title"]'));
+      // On recommended game rows the second line is a genre. The first
+      // line is the category, and there is no streamer to hide or favorite.
+      const gameTitle = sidebarGame(link, title);
+      if (gameTitle) return { area: "sidebar", category: gameTitle };
       const login = loginOf(link) || title;
       // Collapsed navigation exposes the game in a screen-reader label such as
       // "Live, Just Chatting". Preserve any further commas in the game's name.
@@ -202,7 +220,7 @@
     if (!active) observer.disconnect();
     else observer.observe(document.documentElement, {
       subtree: true, childList: true, characterData: true,
-      attributes: true, attributeFilter: ["href", "title", "data-a-target"]
+      attributes: true, attributeFilter: ["href", "title", "data-a-target", "data-test-selector", "data-target"]
     });
   }
 

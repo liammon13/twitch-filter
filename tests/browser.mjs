@@ -1,10 +1,10 @@
 import { chromium } from "playwright";
 import { resolve } from "node:path";
 
-export async function launch({ offline = true } = {}) {
+export async function launch({ offline = true, profileDirectory = "" } = {}) {
   const path = resolve("extension");
   const useDevTools = /(?:chrome|msedge)\.exe$/i.test(process.env.BROWSER_PATH);
-  const context = await chromium.launchPersistentContext("", {
+  const context = await chromium.launchPersistentContext(profileDirectory, {
     channel: "chromium",
     executablePath: process.env.BROWSER_PATH || undefined,
     headless: true,
