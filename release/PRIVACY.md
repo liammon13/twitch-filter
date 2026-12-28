@@ -1,12 +1,14 @@
 # Twitch Filter privacy notice
 
-This notice covers version 1.3.1 of the browser extension.
+This notice covers version 1.3.2 of the browser extension.
 
 ## What stays in your browser
 
 Twitch Filter reads category names, channel names and listing links on Twitch to hide listings you have chosen to filter. When you open the toolbar popup, it reads suggestions and image links from the active Twitch tab. Search runs locally against those suggestions and a built-in category list. The extension does not send your raw keystrokes or search history anywhere.
 
 Local browser storage holds hidden names, temporary filter deadlines, favorites, filtering area, pause setting and last selected tab. It can also keep public avatar URLs for saved channels for up to 24 hours before refreshing them the next time they are needed. The previous filter list for Undo stays in memory while the popup is open.
+
+To match featured previews, the extension reads channel names in Twitch preview image URLs and remembers games shown on that page in memory. It uses Twitch's Next control to skip a blocked feature. Twitch can process that action as normal carousel navigation.
 
 ## How pictures load
 

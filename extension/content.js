@@ -7,8 +7,11 @@
   const result = '.search-result-card, [data-a-target="search-result-channel"]';
   const directory = '#directory-game-main-content [data-target="directory-container"]';
   const heading = '#directory-game-main-content h1';
+  const carousel = '[data-a-target="front-page-carousel"], .front-page-carousel';
+  const slide = ".featured-content-carousel__item-container";
+  const featuredHidden = "data-stream-sieve-featured-hidden";
   const card = [side, game, preview, result].join(", ");
-  const watch = [card, directory, heading, `[${hidden}]`].join(", ");
+  const watch = [card, directory, heading, carousel, `[${hidden}]`].join(", ");
   const channelLink = [
     'a[data-a-target="preview-card-channel-link"]',
     'a[data-a-target="preview-card-image-link"]',
@@ -32,7 +35,7 @@
     return anchor.pathname.match(/^\/([a-z0-9_]{1,25})\/?$/i)?.[1] || "";
   }
 
-  function sidebarGame(link, title) {
+  function linkedGame(link, title) {
     if (link?.origin !== location.origin) return "";
     const path = link.pathname.match(/^\/directory\/(?:category|game)\/([^/]+)/i);
     if (!path) return "";
@@ -52,7 +55,7 @@
       const title = label(root.querySelector('[data-a-target="side-nav-title"]'));
       // On recommended game rows the second line is a genre. The first
       // line is the category, and there is no streamer to hide or favorite.
-      const gameTitle = sidebarGame(link, title);
+      const gameTitle = linkedGame(link, title);
       if (gameTitle) return { area: "sidebar", category: gameTitle };
       const login = loginOf(link) || title;
       // Collapsed navigation exposes the game in a screen-reader label such as
@@ -92,6 +95,84 @@
       if (data) items.set(node, data);
     }
     return items;
+  }
+
+  // Only the center slide includes the game. The small side previews have
+  // the login in their image URL and may also appear in ordinary listings.
+  function readFeatured(node) {
+    const meta = node.querySelector(".carousel-metadata");
+    const channel = meta?.querySelector('[data-a-target="carousel-display-name"]')?.closest("a[href]")
+      || meta?.querySelector("a[href]");
+    const img = node.querySelector('img[data-test-selector="featured-item-image"]');
+    const fromImage = img?.src.match(/\/live_user_([a-z0-9_]{1,25})-\d+x\d+\./i)?.[1];
+    const login = loginOf(channel) || fromImage || "";
+    const link = meta?.querySelector(gameLink);
+    return { area: "browse", login, category: linkedGame(link, label(link)) || label(link) };
+  }
+
+  const carouselState = new WeakMap();
+  let skipTimer;
+  function filterFeatured(items, matches, full) {
+    const enabled = state.enabled && state.scope !== "sidebar" &&
+      (state.categories.length || state.streamers.length);
+    if (full || !enabled) clearTimeout(skipTimer);
+    const root = document.querySelector(carousel);
+    if (!root) return;
+    if (!enabled) {
+      root.removeAttribute(featuredHidden);
+      for (const node of root.querySelectorAll(`[${featuredHidden}]`)) node.removeAttribute(featuredHidden);
+      carouselState.delete(root);
+      return;
+    }
+    if (full || !carouselState.has(root)) {
+      carouselState.set(root, { games: new Map(), seen: new Set(), waiting: false });
+      if (!full) items = listings();
+    }
+    const scan = carouselState.get(root);
+    for (const { login, category } of items.values()) {
+      if (login && category) scan.games.set(key(login), category);
+    }
+    const slides = [...root.querySelectorAll(slide)];
+    const center = root.querySelector('[data-a-target^="featured-item-index-"]')
+      || root.querySelector(".featured-content-carousel__item-container--offset-0");
+    let current, blocked = 0;
+    for (const node of slides) {
+      const data = readFeatured(node);
+      const login = key(data.login);
+      if (login && data.category) scan.games.set(login, data.category);
+      if (!data.category) data.category = scan.games.get(login);
+      const skip = !!matches(data);
+      node.toggleAttribute(featuredHidden, skip);
+      if (skip) blocked++;
+      if (node === center) current = { ...data, skip };
+    }
+    // Twitch briefly removes the center metadata as the slides move.
+    // Do not advance twice for the same transition or spin on an all-hidden feed.
+    if (!current) {
+      if (!slides.length) root.removeAttribute(featuredHidden);
+      return;
+    }
+    if (!current.skip) {
+      root.removeAttribute(featuredHidden);
+      if (current.login && current.category) scan.seen.clear();
+      return;
+    }
+    if (scan.waiting) return;
+    const next = root.querySelector('button[data-a-target="featured-item-right-button"], button[data-test-selector="featured-content-carousel-right-arrow"]');
+    const id = key(current.login) || center.getAttribute("data-a-target");
+    if (!next || next.disabled || blocked === slides.length || scan.seen.has(id) || scan.seen.size >= 10) {
+      root.setAttribute(featuredHidden, "");
+      for (const video of root.querySelectorAll("video")) if (!video.paused) video.pause();
+      return;
+    }
+    root.removeAttribute(featuredHidden);
+    scan.seen.add(id);
+    scan.waiting = true;
+    skipTimer = setTimeout(() => {
+      scan.waiting = false;
+      if (root.isConnected) refresh(false);
+    }, 850);
+    next.click();
   }
 
   // Category pages omit the game on individual cards. Keep only the branches
@@ -143,6 +224,10 @@
     const streamers = new Map();
     const images = { categories: Object.create(null), streamers: Object.create(null) };
     const items = [...listings()];
+    const featured = document.querySelector(carousel);
+    if (featured) {
+      for (const node of featured.querySelectorAll(slide)) items.push([node, readFeatured(node)]);
+    }
     const categoryName = label(document.querySelector(heading));
     if (categoryName) {
       categories.set(key(categoryName), categoryName);
@@ -199,6 +284,7 @@
       if (grid?.hasAttribute(hidden) && (!favoritesGrid || updateGrid)) stale.add(grid);
     }
     dirty.clear();
+    const items = active ? listings(full ? undefined : roots) : new Map();
     if (active) {
       const hide = node => {
         if (!stale.delete(node)) node.setAttribute(hidden, "");
@@ -211,16 +297,17 @@
       } else if (blocked && !favoritesGrid) {
         hide(grid);
       }
-      for (const [node, data] of listings(full ? undefined : roots)) {
+      for (const [node, data] of items) {
         if (!favoritesGrid?.contains(node) && matches(data)) hide(node);
       }
     }
+    filterFeatured(items, matches, full);
     for (const node of stale) node.removeAttribute(hidden);
     if (!full) return;
     if (!active) observer.disconnect();
     else observer.observe(document.documentElement, {
       subtree: true, childList: true, characterData: true,
-      attributes: true, attributeFilter: ["href", "title", "data-a-target", "data-test-selector", "data-target"]
+      attributes: true, attributeFilter: ["href", "title", "data-a-target", "data-test-selector", "data-target", "src"]
     });
   }
 

@@ -1,12 +1,12 @@
-# Twitch Filter 1.3.1
+# Twitch Filter 1.3.2
 
 **[Download the extension ZIP](https://github.com/liammon13/twitch-filter/releases/latest/download/Twitch-Filter.zip)** · [Installation](../README.md#install-in-brave) · [Privacy](PRIVACY.md)
 
 ## What's new
 
-Recommended categories in the sidebar now match the game title even when Twitch shows a genre underneath. Game names no longer appear as suggested streamers. The filter can also recognize a collapsed category by its Twitch link.
+The featured carousel at the top of the Twitch homepage now skips blocked games and streamers. Favorites still appear. If all the available slides are blocked, the carousel hides instead of cycling indefinitely.
 
-The popup now says **Sidebar only** or **Browse only** when filtering is limited to one area. Select **Both** to hide listings in the sidebar, Browse and homepage recommendations. This update keeps your saved area and filters.
+Choose **Browse** or **Both** to include featured streams. **Sidebar only** leaves the carousel alone. Smaller previews may show up before Twitch reveals the game. The extension checks again when a slide moves to the center. No additional permissions are needed.
 
 ![Category search](../docs/autocomplete.png) ![Hidden category](../docs/popup.png) ![Favorites](../docs/favorites.png)
 
@@ -23,7 +23,7 @@ Extract the ZIP and use **Load unpacked** in Brave, Chrome or Edge. Firefox can 
 
 | Environment | Checks |
 | --- | --- |
-| Brave on Windows | The installed extension passed local tests including a complete browser restart. A live check verified that a hidden category disappeared from both sidebar and homepage recommendations while other categories stayed visible. |
+| Brave on Windows | Live homepage checks verified skipping a blocked game, keeping a favorite and restoring the carousel when paused. Local tests also cover restarts, reused slides, filter expiry and a carousel with no eligible streams. |
 | Chrome and Edge on Windows | The unpacked extension passed local tests for browser restarts, sidebar category titles, autocomplete, scope, pause, changing cards, favorite exceptions, expiry, Undo, image selection and fallbacks. |
 | Firefox on Windows | A temporary add-on passed local tests for keyboard autocomplete, persistence, sidebar and directory filtering, favorites and Undo with both timer durations. |
 | WebKit on Windows | Popup, thumbnail and filtering tests passed with simulated extension APIs. Safari installation and permissions remain unverified. |

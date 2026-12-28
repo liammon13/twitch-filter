@@ -30,6 +30,7 @@ Open [Twitch Browse](https://www.twitch.tv/directory) and click the purple chat 
 - Under **Streamers**, click the star beside a name or enter a username and click **Favorite**. A favorite stays visible in hidden games. Starring a hidden streamer replaces their individual hide. **Unstar** returns them to normal category filtering. Favorites here are separate from Twitch follows.
 - **Undo** reverses the last hide, show, favorite or unstar while the popup is open. It preserves any original deadline. You can still use **Show** or **Unstar** after closing the popup.
 - **Both** filters the sidebar, Browse and homepage recommendations. It's the default. Choose **Sidebar** or **Browse** to limit all filters to one area. The popup shows **Sidebar only** or **Browse only** when you do this. Your selection persists across browser restarts.
+- **Browse** and **Both** also filter the featured carousel at the top of the homepage. Twitch Filter skips a blocked game or channel and keeps favorites visible. If it can't find an available slide, it hides the carousel until an eligible slide appears or your filters change.
 - **Show** removes a filter. The switch at the top pauses filtering without losing your lists. If a listing still matches another filter it stays hidden.
 
 A category filter follows the game. A streamer filter applies across games. Timers keep running while the popup is closed, including when you pause filtering. Expired filters stop applying on open Twitch tabs and are rechecked when sleeping tabs wake up.
@@ -46,7 +47,9 @@ A category filter follows the game. A streamer filter applies across games. Time
 
 The extension reads listings on `www.twitch.tv` and `twitch.tv`. Filtering and search run locally. For visible rows, the popup can request Twitch cover art, public channel pages and avatars without cookies. Twitch can see the names or identifiers in those requests. The extension sends no data to the developer, has no analytics and makes no changes to your Twitch account.
 
-This hides listings locally. You can still open a channel directly. The player, live chat, featured video carousel and native mobile apps are outside its scope. Twitch must expose the username or game in the listing for matching to work. A collapsed sidebar can omit game details on some layouts. Favorites keep matching streams visible among the listings Twitch loads. They don't fetch extra streams or unhide a category tile. Twitch Search returned an error during live testing, so coverage on its results page is unverified.
+This hides listings locally. You can still open a channel directly. Live chat, individual channel players and native mobile apps are outside its scope. Twitch must expose the username or game for matching to work. A collapsed sidebar can omit game details. Smaller carousel previews sometimes show only the channel. The extension uses game names available on the page and checks each slide again as it moves to the center. A preview with no known game can appear until then.
+
+Favorites keep matching streams visible among the listings Twitch loads. They don't fetch extra streams or unhide a category tile. Coverage on the Twitch Search results page is unverified.
 
 See the [release notes and test coverage](release/README.md) and [privacy notice](release/PRIVACY.md). To [report a problem](https://github.com/liammon13/twitch-filter/issues/new), include your browser, extension version and the type of Twitch page. Please remove private information from screenshots.
 
