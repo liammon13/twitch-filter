@@ -16,6 +16,7 @@ test("permanent hides work after restarting the browser without reopening the po
     .replaceAll("Just Chatting", "League of Legends")
     .replaceAll("just-chatting", "league-of-legends");
   const home = "https://www.twitch.tv/";
+  const row = await readFile(new URL("recommended-row.html", import.meta.url), "utf8");
 
   const first = await launch({ profileDirectory });
   try {
@@ -50,6 +51,9 @@ test("permanent hides work after restarting the browser without reopening the po
     await twitch.locator("#other").evaluate(other => other.before(window.lateCard));
     await twitch.locator("#stream").waitFor({ state: "attached" });
     await twitch.locator("#stream").waitFor({ state: "hidden" });
+    await twitch.locator("main").evaluate((el, html) => el.insertAdjacentHTML("beforeend", html), row);
+    await twitch.locator("#league-row").waitFor({ state: "attached" });
+    await twitch.locator("#league-row").waitFor({ state: "hidden" });
     for (const id of ["other", "collapsed", "chat"]) assert.ok(await twitch.locator("#" + id).isVisible());
   } finally {
     await context.close();

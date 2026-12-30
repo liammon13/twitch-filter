@@ -12,6 +12,7 @@ test("WebKit with simulated extension APIs hides and restores the selected game"
   const errors = [];
   context.on("page", page => page.on("pageerror", e => errors.push(e.message)));
   const fixture = await readFile("tests/twitch.html", "utf8");
+  const row = await readFile("tests/recommended-row.html", "utf8");
   const covers = new Map();
   await context.route(/^https?:\/\//, route => {
     const url = new URL(route.request().url());
@@ -27,7 +28,7 @@ test("WebKit with simulated extension APIs hides and restores the selected game"
     if (url.pathname === "/directory") {
       return route.fulfill({
         contentType: "text/html",
-        body: fixture.replaceAll("Just Chatting", "League of Legends")
+        body: fixture.replaceAll("Just Chatting", "League of Legends") + row
       });
     }
     return route.fulfill({ path: "extension" + url.pathname });
@@ -69,7 +70,8 @@ test("WebKit with simulated extension APIs hides and restores the selected game"
   await twitch.addStyleTag({ path: "extension/content.css" });
   await twitch.addScriptTag({ path: "extension/shared.js" });
   await twitch.addScriptTag({ path: "extension/content.js" });
-  const listings = ["#game", "#side", "#stream"].map(selector => twitch.locator(selector));
+  const listings = ["#game", "#side", "#stream", "#league-row", "#league-row a[href='/sunbear']"]
+    .map(selector => twitch.locator(selector));
   for (const listing of listings) await listing.waitFor({ state: "visible" });
   const popup = await context.newPage();
   await popup.goto("https://sieve.test/popup.html");
@@ -99,6 +101,7 @@ test("WebKit with simulated extension APIs hides and restores the selected game"
   await popup.click("#add-favorite");
   await popup.locator("#favorites").getByText("sunbear", { exact: true }).waitFor();
   for (const stream of listings.slice(1)) await stream.waitFor({ state: "visible" });
+  assert.ok(await twitch.locator("#league-row a[href='/puffin']").isHidden());
   assert.equal(await twitch.locator("#game").isVisible(), false);
   await popup.click("#undo");
   await popup.locator("#favorites").waitFor({ state: "hidden" });

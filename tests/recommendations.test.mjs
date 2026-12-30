@@ -72,3 +72,99 @@ test("recommended categories use game titles, not genres or streamer names", asy
   await collapsed.waitFor({ state: "visible" });
   await stream.waitFor({ state: "visible" });
 });
+
+test("recommended channels inherit the game from their own row's heading", async t => {
+  const { context, twitch, popup, open } = await launch();
+  t.after(() => context.close());
+  context.setDefaultTimeout(5000);
+  const home = "https://www.twitch.tv/";
+  const card = login => `
+    <div class="tw-transition"><div class="shelf-card__impression-wrapper">
+      <div data-test-selector="shelf-card-selector"><div><article id="${login}">
+        <a data-a-target="preview-card-channel-link" href="/${login}">${login}</a>
+        <span>Svenska</span><span>English</span>
+      </article></div></div>
+    </div></div>`;
+  const shelf = (id, title, ...logins) => `
+    <div><div class="find-me" id="${id}">
+      <div><div><h2 id="title-${id}">${title}</h2></div></div>
+      <div aria-labelledby="title-${id}"><div class="tw-transition-group">
+        <div class="tw-tower">${logins.map(card).join("")}</div>
+      </div></div>
+    </div></div>`;
+  const league = '<a href="/directory/category/league-of-legends">League of Legends</a>';
+  const genre = '<a href="/directory/collection/rpg-adventure-games">Rollspel</a>';
+  await twitch.route(home, route => route.fulfill({
+    contentType: "text/html",
+    body: `<!doctype html><meta charset="utf-8"><main>
+      <section id="front-page-main-content">
+        ${shelf("row", `Rekommenderade ${league}-kanaler`, "sunbear", "puffin")}
+        ${shelf("other", genre, "owl")}
+      </section>
+    </main>`
+  }));
+  await twitch.goto(home);
+  await open();
+  const suggestions = popup.locator("#suggested .name");
+  await suggestions.first().waitFor();
+  assert.deepEqual(await suggestions.allTextContents(), ["League of Legends"]);
+  await twitch.bringToFront();
+  const set = patch => popup.evaluate(value => chrome.storage.local.set(value), patch);
+  const show = selector => twitch.locator(selector).waitFor({ state: "visible" });
+  const hide = selector => twitch.locator(selector).waitFor({ state: "hidden" });
+  await show("#puffin");
+  await set({ categories: ["League of Legends", "Rollspel"] });
+  await hide("#row");
+  await show("#owl");
+  await set({ scope: "sidebar" });
+  await show("#puffin");
+  await set({ scope: "browse" });
+  await hide("#row");
+  await set({ enabled: false });
+  await show("#puffin");
+  await set({ enabled: true, favorites: ["SunBear"] });
+  await hide("#puffin");
+  await show("#sunbear");
+  await show("#owl");
+  // A fresh viewer count, then the last favorite leaving and coming back.
+  await twitch.locator("#puffin span").first().evaluate(el => { el.textContent = "8 tittare"; });
+  const favoriteLink = twitch.locator("#sunbear a");
+  await favoriteLink.evaluate(link => { link.href = "/another"; });
+  await hide("#row");
+  await favoriteLink.evaluate(link => { link.href = "/sunbear"; });
+  await show("#sunbear");
+  await hide("#puffin");
+
+  // Twitch reuses a row and may render its heading separately from the cards.
+  const heading = twitch.locator("#row h2");
+  await heading.locator("a").evaluate(link => {
+    link.href = "/directory/category/league-of-legends-wild-rift";
+    link.textContent = "League of Legends: Wild Rift";
+  });
+  await show("#puffin");
+  await heading.evaluate(node => node.replaceChildren());
+  await heading.evaluate((node, link) => { node.innerHTML = `Recommended ${link} channels`; }, league);
+  await hide("#puffin");
+  await show("#sunbear");
+  await set({ favorites: [] });
+  await hide("#row");
+  await heading.evaluate(node => { node.textContent = "Livekanaler"; });
+  await show("#puffin");
+  await show("#owl");
+
+  // A standalone section may have no aria-labelledby wrapper.
+  await twitch.locator("main").evaluate((root, html) => root.insertAdjacentHTML("beforeend", html),
+    `<section id="standalone"><h2>Recommended ${league} channels</h2>
+      <div class="tw-tower">${card("otter")}</div></section>`);
+  await hide("#standalone");
+  await show("#owl");
+  await set({ categories: [] });
+  await show("#otter");
+  await heading.evaluate(node => {
+    node.innerHTML = 'Rekommenderade <a href="/directory/category/just-chatting">Bara chatta</a>-kanaler';
+  });
+  await set({ categories: ["Just Chatting"] });
+  await hide("#row");
+  await show("#otter");
+  await show("#owl");
+});

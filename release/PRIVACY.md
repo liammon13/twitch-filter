@@ -1,6 +1,6 @@
 # Twitch Filter privacy notice
 
-This notice covers version 1.3.2 of the browser extension.
+This notice covers version 1.3.3 of the browser extension.
 
 ## What stays in your browser
 

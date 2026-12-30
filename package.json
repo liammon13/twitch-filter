@@ -1,7 +1,7 @@
 {
   "name": "twitch-filter",
   "private": true,
-  "version": "1.3.2",
+  "version": "1.3.3",
   "scripts": {
     "test": "node --test --test-concurrency=1 tests/*.test.mjs",
     "test:firefox": "node --test tests/firefox.mjs",

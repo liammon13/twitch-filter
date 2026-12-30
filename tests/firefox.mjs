@@ -74,9 +74,10 @@ test("Firefox suggests whole categories and hides and restores matching Twitch l
 
   const twitch = await browser.newPage();
   const fixture = await readFile(new URL("twitch.html", import.meta.url), "utf8");
+  const row = await readFile(new URL("recommended-row.html", import.meta.url), "utf8");
   await twitch.route("https://www.twitch.tv/**", route => route.fulfill({
     contentType: "text/html",
-    body: fixture.replaceAll("Just Chatting", "League of Legends").replaceAll("just-chatting", "league-of-legends")
+    body: fixture.replaceAll("Just Chatting", "League of Legends").replaceAll("just-chatting", "league-of-legends") + row
   }));
   await twitch.goto("https://www.twitch.tv/directory");
   // Serve thumbnail requests locally and reject all profile lookups.
@@ -89,9 +90,10 @@ test("Firefox suggests whole categories and hides and restores matching Twitch l
   });
   const listings = async (state, categoryState = state) => {
     await twitch.locator("#game").waitFor({ state: categoryState });
-    for (const selector of ["#side", "#stream"]) {
+    for (const selector of ["#side", "#stream", "#league-row", "#league-row a[href='/sunbear']"]) {
       await twitch.locator(selector).waitFor({ state });
     }
+    await twitch.locator("#league-row a[href='/puffin']").waitFor({ state: categoryState });
     assert.ok(await twitch.locator("#other").isVisible());
   };
   await listings("visible");

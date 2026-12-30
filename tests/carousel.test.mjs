@@ -75,6 +75,70 @@ test("the homepage featured carousel follows browse filters", async t => {
     }, { slides, button: arrows ? next : "" });
   }
 
+  await t.test("small previews wait for a known game unless the channel is a favorite", async () => {
+    await set({ categories: [league] });
+    await hide(".side-nav-card");
+    await populate(["Chess", "Chess", league]);
+    const neighbor = "#sea_fox img";
+    await show("#sunbear .carousel-metadata");
+    await hide(neighbor);
+    await hide("#puffin img");
+    await set({ favorites: ["Sea_Fox"] });
+    await show(neighbor);
+    await set({ favorites: [] });
+    await hide(neighbor);
+
+    // Twitch supplies the game later, exclusively in a recommendation heading.
+    await twitch.locator("main").evaluate(main => {
+      main.innerHTML = `<div class="find-me">
+        <h2>Rekommenderade <a href="/directory/category/chess">Chess</a>-kanaler</h2>
+        <div class="tw-tower"><div><article>
+          <a data-a-target="preview-card-channel-link" href="/sea_fox">Sea_Fox</a>
+        </article></div></div></div>`;
+    });
+    await show(neighbor);
+    const game = twitch.locator("main h2 a");
+    await game.evaluate(link => {
+      link.href = "/directory/category/league-of-legends";
+      link.textContent = "League of Legends";
+    });
+    await hide(neighbor);
+    await game.evaluate(link => {
+      link.href = "/directory/category/chess";
+      link.textContent = "Chess";
+    });
+    await show(neighbor);
+
+    await twitch.locator(neighbor).evaluate(img => {
+      img.srcset = img.src.replace("live_user_sea_fox-", "live_user_puffin-") + " 2x";
+    });
+    await hide(neighbor);
+    await twitch.waitForTimeout(100);
+    assert.ok(await twitch.locator(neighbor).isHidden());
+    await twitch.locator(neighbor).evaluate(img => img.removeAttribute("srcset"));
+    await show(neighbor);
+
+    // A replacement channel must lose the previous image's clearance before paint.
+    const concealed = await twitch.locator(neighbor).evaluate(async img => {
+      img.src = img.src.replace("live_user_sea_fox-", "live_user_otter-");
+      await new Promise(resolve => setTimeout(resolve, 0));
+      return !img.getClientRects().length || getComputedStyle(img).visibility === "hidden";
+    });
+    assert.ok(concealed);
+    await set({ scope: "sidebar" });
+    await show(neighbor);
+    await set({ scope: "browse" });
+    await hide(neighbor);
+    await set({ enabled: false });
+    await show(neighbor);
+    await set({ enabled: true, scope: "both", categories: [], streamers: ["puffin"] });
+    await hide("#puffin img");
+    await show(neighbor);
+    assert.equal(await clicks(), 0);
+    await set({ streamers: [] });
+    await twitch.locator("main").evaluate(main => { main.textContent = "Other recommendations"; });
+  });
+
   await t.test("skip a hidden game, keep allowed streams and filter image-only neighbors", async () => {
     await populate([league, "Chess", league]);
     await center.waitFor();

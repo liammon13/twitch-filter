@@ -2,3 +2,9 @@
 [data-stream-sieve-featured-hidden] {
   display: none !important;
 }
+
+/* New thumbnails start concealed until the category check has run. */
+html:not([data-stream-sieve-previews-open]) :is([data-a-target="front-page-carousel"], .front-page-carousel)
+  .featured-content-carousel__item-container img[data-test-selector="featured-item-image"]:not([data-stream-sieve-preview-allowed]) {
+  visibility: hidden !important;
+}
